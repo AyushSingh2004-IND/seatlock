@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Events - SeatLock{% endblock %}
+{% block content %}
+<h2>Upcoming events</h2>
+{% if events %}
+<div class="event-list">
+    {% for e in events %}
+    <a class="event-card" href="{{ url_for('events.detail', event_id=e.id) }}">
+        <h3>{{ e.name }}</h3>
+        <p>{{ e.venue }}</p>
+        <p class="muted">{{ e.starts_at.strftime("%d %b %Y, %H:%M") }} UTC</p>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p>No upcoming events yet.</p>
+{% endif %}
+{% endblock %}

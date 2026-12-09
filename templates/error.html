@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} - SeatLock{% endblock %}
+{% block content %}
+<div class="card narrow">
+    <h2>{{ code }}</h2>
+    <p>{{ message }}</p>
+    <p><a href="{{ url_for('events.list_events') }}">Back to events</a></p>
+</div>
+{% endblock %}

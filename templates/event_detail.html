@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ event.name }} - SeatLock{% endblock %}
+{% block content %}
+<div class="card wide">
+    <h2>{{ event.name }}</h2>
+    <p>{{ event.venue }} &middot; {{ event.starts_at.strftime("%d %b %Y, %H:%M") }} UTC</p>
+    {% if event.description %}<p class="muted">{{ event.description }}</p>{% endif %}
+
+    <div class="stage">STAGE</div>
+    <div class="seat-map">
+        {% for row_label, row_seats in rows.items() %}
+        <div class="seat-row">
+            <span class="row-label">{{ row_label }}</span>
+            {% for s in row_seats %}
+            <div class="seat {{ states.get(s.id, 'available') }}"
+                 title="{{ s.label }} - {{ s.price_paise|money }}">{{ s.label }}</div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="legend">
+        <span><i class="seat available"></i> Available</span>
+        <span><i class="seat held"></i> Held</span>
+        <span><i class="seat booked"></i> Booked</span>
+    </div>
+</div>
+{% endblock %}

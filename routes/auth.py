@@ -9,6 +9,14 @@ auth = Blueprint("auth", __name__)
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+def safe_next(target):
+    """Only allow redirects to paths inside this site."""
+    if (target and target.startswith("/") and not target.startswith("//")
+            and "\\" not in target):
+        return target
+    return url_for("events.list_events")
+
+
 @auth.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
@@ -56,7 +64,7 @@ def login():
         if user and bcrypt.checkpw(password.encode("utf-8"),
                                    user.password_hash.encode("utf-8")):
             login_user(user)
-            return redirect(url_for("events.list_events"))
+            return redirect(safe_next(request.args.get("next")))
 
         flash("Invalid email or password.", "error")
         return render_template("login.html", email=email)

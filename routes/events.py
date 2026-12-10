@@ -1,3 +1,4 @@
+from services.booking import MAX_SEATS_PER_BOOKING
 from flask import Blueprint, render_template
 from models import db, Event, Seat, Booking, BookingSeat, utcnow
 
@@ -45,4 +46,5 @@ def detail(event_id):
     rows = dict(sorted(rows.items()))
 
     return render_template("event_detail.html", event=event, rows=rows,
-                           states=seat_states(event_id))
+                           states=seat_states(event_id),
+                           max_seats=MAX_SEATS_PER_BOOKING)

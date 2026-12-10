@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My bookings - SeatLock{% endblock %}
+{% block content %}
+<div class="card wide">
+    <h2>My bookings</h2>
+    {% if bookings %}
+    <table>
+        <tr><th>#</th><th>Event</th><th>Seats</th><th>Total</th><th>Status</th><th></th></tr>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.id }}</td>
+            <td>{{ b.event.name }}</td>
+            <td>{{ b.seats|map(attribute='seat.label')|join(', ') }}</td>
+            <td>{{ b.total_paise|money }}</td>
+            <td><span class="badge {{ b.display_status|lower }}">{{ b.display_status|capitalize }}</span></td>
+            <td><a href="{{ url_for('bookings.detail', booking_id=b.id) }}">View</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No bookings yet. <a href="{{ url_for('events.list_events') }}">Browse events</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

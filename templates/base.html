@@ -11,6 +11,7 @@
         <a class="brand" href="/">SeatLock</a>
         <div>
             <a href="{{ url_for('events.list_events') }}">Events</a>
+            <a href="{{ url_for('bookings.my_bookings') }}">My bookings</a>
             {% if current_user.is_authenticated %}
                 <span>{{ current_user.email }}</span>
                 <a href="{{ url_for('auth.logout') }}">Logout</a>

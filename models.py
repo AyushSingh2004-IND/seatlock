@@ -51,6 +51,12 @@ class Booking(db.Model):
     user = db.relationship("User")
     event = db.relationship("Event")
     seats = db.relationship("BookingSeat", backref="booking", lazy=True)
+    @property
+    def display_status(self):
+        """HELD bookings whose time has run out show as EXPIRED right away."""
+        if self.status == "HELD" and self.hold_expires_at <= utcnow():
+            return "EXPIRED"
+        return self.status
 
     __table_args__ = (
         db.Index("ix_booking_status_expiry", "status", "hold_expires_at"),

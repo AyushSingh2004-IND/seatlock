@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Booking #{{ booking.id }} - SeatLock{% endblock %}
+{% block content %}
+<div class="card narrow">
+    <h2>Booking #{{ booking.id }}</h2>
+    <p><strong>{{ booking.event.name }}</strong><br>
+       {{ booking.event.venue }} &middot; {{ booking.event.starts_at.strftime("%d %b %Y, %H:%M") }} UTC</p>
+    <div class="seat-tags">
+        {% for item in booking.seats %}<span class="seat-tag">{{ item.seat.label }}</span>{% endfor %}
+    </div>
+    <p>Total: <strong>{{ booking.total_paise|money }}</strong></p>
+    <p>Status: <span class="badge {{ booking.display_status|lower }}">{{ booking.display_status|capitalize }}</span></p>
+
+    {% if booking.display_status == "HELD" %}
+    <p class="muted">Time left on your hold (the server decides the real deadline):</p>
+    <div id="countdown" class="countdown"
+         data-expires="{{ booking.hold_expires_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}"></div>
+    <form method="POST" action="{{ url_for('bookings.cancel', booking_id=booking.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger">Cancel hold</button>
+    </form>
+    {% endif %}
+
+    <p><a href="{{ url_for('bookings.my_bookings') }}">All my bookings</a></p>
+</div>
+
+<script>
+(function () {
+    const el = document.getElementById("countdown");
+    if (!el) { return; }
+    const expires = Date.parse(el.dataset.expires);
+    function tick() {
+        const left = Math.max(0, Math.floor((expires - Date.now()) / 1000));
+        const m = Math.floor(left / 60);
+        const s = left % 60;
+        el.textContent = left === 0 ? "Hold expired" : m + ":" + String(s).padStart(2, "0");
+        if (left === 0) { clearInterval(timer); }
+    }
+    const timer = setInterval(tick, 1000);
+    tick();
+})();
+</script>
+{% endblock %}

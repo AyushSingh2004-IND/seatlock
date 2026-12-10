@@ -6,6 +6,8 @@ from config import Config
 from models import db, User
 from routes.auth import auth
 from routes.events import events
+from routes.bookings import bookings
+from scheduler import start_scheduler
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -47,6 +49,12 @@ def csrf_error(e):
     return redirect(url_for("auth.login"))
 
 
+@app.errorhandler(400)
+def bad_request(e):
+    return render_template("error.html", code=400,
+                           message="That request was not valid."), 400
+
+
 @app.errorhandler(403)
 def forbidden(e):
     return render_template("error.html", code=403,
@@ -68,6 +76,7 @@ def server_error(e):
 
 app.register_blueprint(auth)
 app.register_blueprint(events)
+app.register_blueprint(bookings)
 
 with app.app_context():
     db.create_all()
@@ -79,4 +88,10 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(debug=os.getenv("FLASK_DEBUG") == "1")
+    debug = os.getenv("FLASK_DEBUG") == "1"
+    scheduler_enabled = os.getenv("DISABLE_SCHEDULER") != "1"
+    # In debug mode Flask runs two processes; start the job only in the one
+    # that serves requests, so it does not run twice.
+    if scheduler_enabled and (not debug or os.environ.get("WERKZEUG_RUN_MAIN") == "true"):
+        start_scheduler(app)
+    app.run(debug=debug)

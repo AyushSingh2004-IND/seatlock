@@ -12,7 +12,9 @@
         <div class="seat-row">
             <span class="row-label">{{ row_label }}</span>
             {% for s in row_seats %}
-            <div class="seat {{ states.get(s.id, 'available') }}"
+            {% set state = states.get(s.id, 'available') %}
+            <div class="seat {{ state }}{% if state == 'available' and current_user.is_authenticated %} selectable{% endif %}"
+                 data-id="{{ s.id }}" data-label="{{ s.label }}" data-price="{{ s.price_paise }}"
                  title="{{ s.label }} - {{ s.price_paise|money }}">{{ s.label }}</div>
             {% endfor %}
         </div>
@@ -21,8 +23,67 @@
 
     <div class="legend">
         <span><i class="seat available"></i> Available</span>
+        <span><i class="seat selected"></i> Selected</span>
         <span><i class="seat held"></i> Held</span>
         <span><i class="seat booked"></i> Booked</span>
     </div>
+
+    {% if current_user.is_authenticated %}
+    <form method="POST" action="{{ url_for('bookings.hold', event_id=event.id) }}"
+          id="hold-form" data-max="{{ max_seats }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="seat_ids" id="seat-ids">
+        <div class="summary">
+            <span id="summary-text"></span>
+            <button type="submit" id="hold-btn" disabled>Hold seats</button>
+        </div>
+    </form>
+    {% else %}
+    <p class="muted" style="text-align:center; margin-top:24px;">
+        <a href="{{ url_for('auth.login', next=request.path) }}">Log in</a> to select seats.
+    </p>
+    {% endif %}
 </div>
+
+<script>
+(function () {
+    const form = document.getElementById("hold-form");
+    if (!form) { return; }
+    const max = parseInt(form.dataset.max, 10);
+    const idsField = document.getElementById("seat-ids");
+    const text = document.getElementById("summary-text");
+    const button = document.getElementById("hold-btn");
+    const selected = new Map();
+
+    function render() {
+        let total = 0;
+        selected.forEach(function (s) { total += s.price; });
+        idsField.value = Array.from(selected.keys()).join(",");
+        button.disabled = selected.size === 0;
+        if (selected.size === 0) {
+            text.textContent = "Select up to " + max + " seats";
+        } else {
+            const labels = Array.from(selected.values()).map(function (s) { return s.label; });
+            text.textContent = selected.size + " seat(s): " + labels.join(", ") +
+                " \u2014 \u20b9" + (total / 100).toFixed(2);
+        }
+    }
+
+    document.querySelectorAll(".seat.selectable").forEach(function (el) {
+        el.addEventListener("click", function () {
+            const id = el.dataset.id;
+            if (selected.has(id)) {
+                selected.delete(id);
+                el.classList.remove("selected");
+            } else {
+                if (selected.size >= max) { return; }
+                selected.set(id, { label: el.dataset.label, price: parseInt(el.dataset.price, 10) });
+                el.classList.add("selected");
+            }
+            render();
+        });
+    });
+    render();
+})();
+</script>
 {% endblock %}

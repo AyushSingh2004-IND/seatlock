@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Payment - SeatLock{% endblock %}
+{% block content %}
+<div class="card narrow">
+    <div class="mock-banner">Test payment page. No real money is used.</div>
+    <h2>Pay {{ payment.amount_paise|money }}</h2>
+    <p>Booking #{{ booking.id }} &middot; {{ booking.event.name }}</p>
+    <p class="muted">Payment reference: <code>{{ payment.provider_ref }}</code><br>
+       Amount: {{ payment.amount_paise }} paise</p>
+
+    <form method="POST" action="{{ url_for('mockgateway.complete', provider_ref=payment.provider_ref) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" name="outcome" value="success">Pay successfully</button>
+        <button type="submit" name="outcome" value="success_twice" class="secondary">
+            Pay successfully (webhook delivered twice)</button>
+        <button type="submit" name="outcome" value="failed" class="danger">Fail the payment</button>
+    </form>
+</div>
+{% endblock %}

@@ -7,6 +7,8 @@ from models import db, User
 from routes.auth import auth
 from routes.events import events
 from routes.bookings import bookings
+from routes.mockgateway import mockgateway
+from routes.webhooks import webhooks, receive_payment_webhook
 from scheduler import start_scheduler
 
 app = Flask(__name__)
@@ -14,9 +16,13 @@ app.config.from_object(Config)
 
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("SECRET_KEY is not set. Check your .env file.")
+if not app.config["WEBHOOK_SECRET"]:
+    raise RuntimeError("WEBHOOK_SECRET is not set. Check your .env file.")
 
 db.init_app(app)
 csrf = CSRFProtect(app)
+csrf.exempt(receive_payment_webhook)   # called by the gateway, not a browser form;
+                                       # it is protected by its signature instead
 
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
@@ -77,6 +83,8 @@ def server_error(e):
 app.register_blueprint(auth)
 app.register_blueprint(events)
 app.register_blueprint(bookings)
+app.register_blueprint(mockgateway)
+app.register_blueprint(webhooks)
 
 with app.app_context():
     db.create_all()

@@ -14,3 +14,6 @@ class Config:
     SESSION_COOKIE_SECURE = False   # set to True when served over HTTPS
 
     HOLD_MINUTES = int(os.getenv("HOLD_MINUTES", "10"))              # how long selected seats are held
+    WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET")
+    WEBHOOK_URL = os.getenv("WEBHOOK_URL", "http://127.0.0.1:5000/webhooks/payments")
+    PAYMENT_GRACE_MINUTES = int(os.getenv("PAYMENT_GRACE_MINUTES", "5"))

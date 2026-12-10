@@ -3,7 +3,7 @@ from datetime import timedelta
 from flask import current_app
 from sqlalchemy.exc import IntegrityError
 
-from models import db, Event, Seat, Booking, BookingSeat, utcnow
+from models import db, Event, Seat, Booking, BookingSeat, Payment, utcnow
 
 MAX_SEATS_PER_BOOKING = 6
 
@@ -130,6 +130,12 @@ def cancel_booking(user_id, booking_id, locking=True):
             raise BookingError("Booking not found.")
         if booking.status != "HELD":
             raise BookingError("Only a booking that is still on hold can be cancelled.")
+
+        pending = Payment.query.filter_by(
+            booking_id=booking.id, status="PENDING").first()
+        if pending:
+            raise BookingError("A payment is in progress for this booking.")
+
         release(booking, "CANCELLED")
         db.session.commit()
     except BookingError:

@@ -1,8 +1,9 @@
 from flask import (Blueprint, render_template, request, redirect, url_for,
                    flash, abort, current_app)
 from flask_login import login_required, current_user
-from models import db, Event, Booking
+from models import db, Event, Booking, Payment
 from services.booking import hold_seats, cancel_booking, BookingError
+from services.payments import start_payment
 
 bookings = Blueprint("bookings", __name__)
 
@@ -42,7 +43,9 @@ def my_bookings():
 def detail(booking_id):
     booking = Booking.query.filter_by(
         id=booking_id, user_id=current_user.id).first_or_404()
-    return render_template("booking_detail.html", booking=booking)
+    payments = (Payment.query.filter_by(booking_id=booking.id)
+                .order_by(Payment.id.desc()).all())
+    return render_template("booking_detail.html", booking=booking, payments=payments)
 
 
 @bookings.route("/bookings/<int:booking_id>/cancel", methods=["POST"])
@@ -54,3 +57,14 @@ def cancel(booking_id):
     except BookingError as error:
         flash(str(error), "error")
     return redirect(url_for("bookings.detail", booking_id=booking_id))
+
+
+@bookings.route("/bookings/<int:booking_id>/pay", methods=["POST"])
+@login_required
+def pay(booking_id):
+    try:
+        provider_ref = start_payment(current_user.id, booking_id)
+    except BookingError as error:
+        flash(str(error), "error")
+        return redirect(url_for("bookings.detail", booking_id=booking_id))
+    return redirect(url_for("mockgateway.checkout", provider_ref=provider_ref))

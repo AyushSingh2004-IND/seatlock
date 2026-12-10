@@ -11,14 +11,41 @@
     <p>Total: <strong>{{ booking.total_paise|money }}</strong></p>
     <p>Status: <span class="badge {{ booking.display_status|lower }}">{{ booking.display_status|capitalize }}</span></p>
 
+    {% if booking.display_status == "CONFIRMED" %}
+    <div class="flash success">Payment received. Your seats are confirmed.</div>
+    {% endif %}
+
     {% if booking.display_status == "HELD" %}
     <p class="muted">Time left on your hold (the server decides the real deadline):</p>
     <div id="countdown" class="countdown"
          data-expires="{{ booking.hold_expires_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}"></div>
+
+    <form method="POST" action="{{ url_for('bookings.pay', booking_id=booking.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Pay now</button>
+    </form>
     <form method="POST" action="{{ url_for('bookings.cancel', booking_id=booking.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="danger">Cancel hold</button>
     </form>
+    {% endif %}
+
+    {% if payments %}
+    <h3>Payments</h3>
+    <table>
+        <tr><th>Reference</th><th>Amount</th><th>Status</th></tr>
+        {% for p in payments %}
+        <tr>
+            <td><code>{{ p.provider_ref[:12] }}…</code></td>
+            <td>{{ p.amount_paise|money }}</td>
+            <td><span class="badge {{ p.status|lower }}">{{ p.status|replace('_', ' ')|capitalize }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if payments|selectattr('status', 'equalto', 'REFUND_DUE')|list %}
+    <p class="muted">Your payment arrived after the hold ended, so the seats were not
+       booked. A refund is due.</p>
+    {% endif %}
     {% endif %}
 
     <p><a href="{{ url_for('bookings.my_bookings') }}">All my bookings</a></p>

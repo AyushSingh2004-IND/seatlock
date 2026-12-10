@@ -1,3 +1,4 @@
+import time
 from datetime import timedelta
 
 from flask import current_app
@@ -39,7 +40,7 @@ def release(booking, new_status):
         item.active_seat_id = None
 
 
-def hold_seats(user_id, event_id, seat_ids, locking=True):
+def hold_seats(user_id, event_id, seat_ids, locking=True, _race_window=0.0):
     """Hold seats for a user. Returns the new booking id, or raises BookingError."""
     seat_ids = sorted(set(seat_ids))
     if not seat_ids:
@@ -90,6 +91,9 @@ def hold_seats(user_id, event_id, seat_ids, locking=True):
 
         # Make the releases real in the database before inserting new rows.
         db.session.flush()
+
+        if _race_window:
+            time.sleep(_race_window)   # test hook: widens the gap between check and insert
 
         # 3. Create the booking and attach the seats.
         booking = Booking(

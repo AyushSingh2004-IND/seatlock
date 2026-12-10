@@ -17,3 +17,9 @@ class Config:
     WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET")
     WEBHOOK_URL = os.getenv("WEBHOOK_URL", "http://127.0.0.1:5000/webhooks/payments")
     PAYMENT_GRACE_MINUTES = int(os.getenv("PAYMENT_GRACE_MINUTES", "5"))
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_size": 30,
+        "max_overflow": 30,
+        "isolation_level": "READ COMMITTED",
+    }

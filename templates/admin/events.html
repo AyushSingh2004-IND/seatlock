@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Events - Admin{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="card wide">
+    <div class="row-between">
+        <h2>Events</h2>
+        <a class="btn" href="{{ url_for('admin.new_event') }}">+ New event</a>
+    </div>
+    {% if events %}
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>Event</th><th>Starts (UTC)</th><th>Seats</th>
+            <th>Confirmed</th><th>Bookings</th><th>Actions</th>
+        </tr>
+        {% for e in events %}
+        <tr>
+            <td><a href="{{ url_for('events.detail', event_id=e.id) }}">{{ e.name }}</a><br>
+                <span class="muted">{{ e.venue }}</span></td>
+            <td>{{ e.starts_at.strftime("%d %b %Y, %H:%M") }}</td>
+            <td>{{ seat_counts.get(e.id, 0) }}</td>
+            <td>{{ sold_counts.get(e.id, 0) }}</td>
+            <td>{{ booking_counts.get(e.id, 0) }}</td>
+            <td class="actions">
+                {% if booking_counts.get(e.id, 0) == 0 %}
+                <form method="POST" action="{{ url_for('admin.delete_event', event_id=e.id) }}" class="inline"
+                      onsubmit="return confirm('Delete this event and its seats?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+                {% else %}
+                <span class="muted">Has bookings</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p>No events yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

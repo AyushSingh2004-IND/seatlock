@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin - SeatLock{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+
+<div class="stat-grid">
+    <div class="stat"><span class="num">{{ stats.revenue|money }}</span>
+        <span class="label">Revenue (confirmed bookings)</span></div>
+    <div class="stat"><span class="num">{{ stats.seats_sold }} / {{ stats.seats_total }}</span>
+        <span class="label">Seats sold</span></div>
+    <div class="stat"><span class="num">{{ stats.events }}</span>
+        <span class="label">Events</span></div>
+    <div class="stat"><span class="num">{{ stats.users }}</span>
+        <span class="label">Users</span></div>
+    <div class="stat"><span class="num">{{ stats.refund_count }}</span>
+        <span class="label">Refunds due ({{ stats.refund_amount|money }})</span></div>
+</div>
+
+<div class="card wide">
+    <h3>Bookings by status</h3>
+    <table>
+        <tr><th>Status</th><th>Count</th></tr>
+        {% for s in statuses %}
+        <tr>
+            <td><span class="badge {{ s|lower }}">{{ s|capitalize }}</span></td>
+            <td>{{ status_counts.get(s, 0) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

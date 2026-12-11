@@ -51,16 +51,17 @@ class Booking(db.Model):
     user = db.relationship("User")
     event = db.relationship("Event")
     seats = db.relationship("BookingSeat", backref="booking", lazy=True)
+
+    __table_args__ = (
+        db.Index("ix_booking_status_expiry", "status", "hold_expires_at"),
+    )
+
     @property
     def display_status(self):
         """HELD bookings whose time has run out show as EXPIRED right away."""
         if self.status == "HELD" and self.hold_expires_at <= utcnow():
             return "EXPIRED"
         return self.status
-
-    __table_args__ = (
-        db.Index("ix_booking_status_expiry", "status", "hold_expires_at"),
-    )
 
 
 class BookingSeat(db.Model):
@@ -82,9 +83,21 @@ class Payment(db.Model):
     status = db.Column(db.String(12), default="PENDING", nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow)
 
+    booking = db.relationship("Booking")
+
 
 class WebhookEvent(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.String(64), unique=True, nullable=False)
     payload = db.Column(db.Text)
     received_at = db.Column(db.DateTime, default=utcnow)
+
+
+class AuditLog(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    admin_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    action = db.Column(db.String(40), nullable=False)
+    details = db.Column(db.String(255))
+    created_at = db.Column(db.DateTime, default=utcnow)
+
+    admin = db.relationship("User")

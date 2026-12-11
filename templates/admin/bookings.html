@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Bookings - Admin{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="card wide">
+    <h2>Bookings</h2>
+    <div class="filters">
+        <a href="{{ url_for('admin.bookings') }}" class="{{ 'active' if not status else '' }}">All</a>
+        {% for s in statuses %}
+        <a href="{{ url_for('admin.bookings', status=s) }}"
+           class="{{ 'active' if status == s else '' }}">{{ s|capitalize }}</a>
+        {% endfor %}
+    </div>
+
+    {% if pagination.items %}
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>#</th><th>Event</th><th>Customer</th><th>Seats</th>
+            <th>Total</th><th>Status</th><th>Created (UTC)</th>
+        </tr>
+        {% for b in pagination.items %}
+        <tr>
+            <td>{{ b.id }}</td>
+            <td>{{ b.event.name }}</td>
+            <td>{{ b.user.email }}</td>
+            <td>{{ b.seats|map(attribute='seat.label')|join(', ') }}</td>
+            <td>{{ b.total_paise|money }}</td>
+            <td><span class="badge {{ b.display_status|lower }}">{{ b.display_status|capitalize }}</span></td>
+            <td>{{ b.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    <div class="pager">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('admin.bookings', page=pagination.prev_num, status=status) }}">&larr; Newer</a>
+        {% endif %}
+        <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+        <a href="{{ url_for('admin.bookings', page=pagination.next_num, status=status) }}">Older &rarr;</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>No bookings found.</p>
+    {% endif %}
+</div>
+{% endblock %}

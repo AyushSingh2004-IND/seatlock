@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Audit log - Admin{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="card wide">
+    <h2>Audit log</h2>
+    <p class="muted">The last 100 admin actions. Times are in UTC.</p>
+    {% if entries %}
+    <div class="table-wrap">
+    <table>
+        <tr><th>When (UTC)</th><th>Admin</th><th>Action</th><th>Details</th></tr>
+        {% for e in entries %}
+        <tr>
+            <td>{{ e.created_at.strftime("%d %b %Y, %H:%M:%S") }}</td>
+            <td>{{ e.admin.email }}</td>
+            <td>{{ e.action }}</td>
+            <td>{{ e.details }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p>No admin actions recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

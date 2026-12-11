@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}New event - Admin{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="card wide">
+    <h2>Create an event</h2>
+    <p class="muted">Seats are labelled by row letter and number (A1, A2, ...). The first rows get the
+       premium price; the rest get the standard price. Times are in UTC.</p>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <div>
+                <label>Event name</label>
+                <input type="text" name="name" maxlength="150" value="{{ form.get('name', '') }}" required>
+            </div>
+            <div>
+                <label>Venue</label>
+                <input type="text" name="venue" maxlength="150" value="{{ form.get('venue', '') }}" required>
+            </div>
+            <div>
+                <label>Start (UTC)</label>
+                <input type="datetime-local" name="starts_at" value="{{ form.get('starts_at', '') }}" required>
+            </div>
+            <div></div>
+            <div class="full">
+                <label>Description (optional)</label>
+                <textarea name="description" rows="3">{{ form.get('description', '') }}</textarea>
+            </div>
+            <div>
+                <label>Rows (1-26)</label>
+                <input type="number" name="rows" min="1" max="26" value="{{ form.get('rows', 5) }}" required>
+            </div>
+            <div>
+                <label>Seats per row (1-30)</label>
+                <input type="number" name="per_row" min="1" max="30" value="{{ form.get('per_row', 8) }}" required>
+            </div>
+            <div>
+                <label>Premium rows (from the front)</label>
+                <input type="number" name="premium_rows" min="0" max="26" value="{{ form.get('premium_rows', 2) }}" required>
+            </div>
+            <div></div>
+            <div>
+                <label>Premium price (rupees)</label>
+                <input type="text" name="premium_price" inputmode="decimal" value="{{ form.get('premium_price', '500') }}" required>
+            </div>
+            <div>
+                <label>Standard price (rupees)</label>
+                <input type="text" name="standard_price" inputmode="decimal" value="{{ form.get('standard_price', '300') }}" required>
+            </div>
+        </div>
+        <button type="submit">Create event</button>
+    </form>
+</div>
+{% endblock %}

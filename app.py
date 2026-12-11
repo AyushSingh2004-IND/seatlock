@@ -9,6 +9,7 @@ from routes.events import events
 from routes.bookings import bookings
 from routes.mockgateway import mockgateway
 from routes.webhooks import webhooks, receive_payment_webhook
+from routes.admin import admin
 from scheduler import start_scheduler
 
 app = Flask(__name__)
@@ -85,6 +86,7 @@ app.register_blueprint(events)
 app.register_blueprint(bookings)
 app.register_blueprint(mockgateway)
 app.register_blueprint(webhooks)
+app.register_blueprint(admin)
 
 with app.app_context():
     db.create_all()

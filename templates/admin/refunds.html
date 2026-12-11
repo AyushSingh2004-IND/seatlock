@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Refunds - Admin{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="card wide">
+    <h2>Refunds due</h2>
+    <p class="muted">These payments arrived after the seats were released, so the customer was
+       charged but got no booking.</p>
+    {% if due %}
+    <div class="table-wrap">
+    <table>
+        <tr><th>Booking</th><th>Customer</th><th>Reference</th><th>Amount</th><th>Paid (UTC)</th><th></th></tr>
+        {% for p in due %}
+        <tr>
+            <td>#{{ p.booking_id }}</td>
+            <td>{{ p.booking.user.email }}</td>
+            <td><code>{{ p.provider_ref }}</code></td>
+            <td>{{ p.amount_paise|money }}</td>
+            <td>{{ p.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('admin.mark_refunded', payment_id=p.id) }}" class="inline"
+                      onsubmit="return confirm('Mark this payment as refunded?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Mark refunded</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p>Nothing waiting for a refund.</p>
+    {% endif %}
+</div>
+
+<div class="card wide" style="margin-top: 20px;">
+    <h2>Recently refunded</h2>
+    {% if done %}
+    <table>
+        <tr><th>Booking</th><th>Customer</th><th>Reference</th><th>Amount</th></tr>
+        {% for p in done %}
+        <tr>
+            <td>#{{ p.booking_id }}</td>
+            <td>{{ p.booking.user.email }}</td>
+            <td><code>{{ p.provider_ref }}</code></td>
+            <td>{{ p.amount_paise|money }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No refunds recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
